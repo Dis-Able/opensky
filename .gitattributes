@@ -1,0 +1,16 @@
+# Preserve exact asset, import settings and license bytes across platforms.
+* -text
+*.cs diff=csharp
+*.py diff=python
+*.jpg binary
+*.png binary
+*.tif binary
+*.ttf binary
+*.fbx binary
+*.ogg binary
+*.bytes binary
+*.asset linguist-generated=true
+*.meta linguist-generated=true
+Assets/Samples/** linguist-vendored=true
+"Assets/TextMesh Pro/**" linguist-vendored=true
+Assets/Planetarium/Astronomy.cs linguist-vendored=true

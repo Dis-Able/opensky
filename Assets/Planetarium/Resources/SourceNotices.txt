@@ -1,0 +1,589 @@
+# Planetarium data and dependencies
+
+| Asset | Source and attribution | License |
+| --- | --- | --- |
+| `Resources/HygBrightStars.txt` | David Nash, The Astronomy Nexus. [HYG Database v4.0](https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT). Filtered to magnitude 6.5 plus the stars needed by the constellation figure endpoints. The Sun is excluded. The fields are J2000 right ascension in hours, declination in degrees, apparent magnitude, B−V color, display name and source designation. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). These terms also apply to the filtered catalog. |
+| `Resources/HygFaintStars.bytes` | David Nash, The Astronomy Nexus. [HYG Database v4.0](https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT). Derived render-only catalog of stars above magnitude 6.5 through 9.5, excluding matching positions already present in the bright catalog. Four little-endian float32 values per row give J2000 right ascension in degrees, declination, apparent magnitude and B−V. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). These terms also apply to the filtered catalog. |
+| `Resources/ModernIauLines.txt and Resources/ConstellationNames.txt` | [Stellarium 25.4, modern_iau sky culture](https://github.com/Stellarium/stellarium/tree/v25.4/skycultures/modern_iau). Constellation figures by Alan MacRobert in collaboration with *Sky & Telescope*. The planetarium converts the figure polylines to unique edges and resolves their Hipparcos identifiers against HYG. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). These terms also apply to the converted edge and constellation label data. |
+| `Resources/ChineseSkyCulture.txt` | [Stellarium 25.4 Chinese sky culture](https://github.com/Stellarium/stellarium/tree/v25.4/skycultures/chinese), contributed by Karrie Berglund, Sun Shuwei, and Stellarium contributors. Figure paths and traditional star names were converted to Unity offline data. Endpoints use HYG 4.0, OpenNGC, [Gaia DR3](https://gea.esac.esa.int/archive/), the [NEC J2000 catalogue](https://exopla.net/wp-content/uploads/2025/05/NEC.pdf#page=89) and [SIMBAD 94 Aqr B](https://simbad.idia.ac.za/simbad/sim-id?Ident=@1313328). Rebuild with `Tools/GenerateChineseSkyCulture.py` using the upstream Chinese `index.json`, HYG v4.0, and the Planetarium Resources directory. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) for the adapted sky culture data. |
+| Traditional sky detail cards | Original summaries based on [Hong Kong Space Museum Chinese starlore](https://hk.space.museum/en/web/spm/resources/teachers-corner/constellations-and-myths/chinese-starlore.html) and [Chinese star-region and asterism glossary](https://hk.space.museum/en/web/spm/resources/teachers-corner/constellations-and-myths/glossary-of-chinese-star-regions-asterisms-and-star-names.html). The poem excerpt is from Du Fu, 贈衛八處士. | Project-authored summaries. |
+| `Astronomy.cs` | Don Cross, [Astronomy Engine v2.1.19](https://github.com/cosinekitty/astronomy/tree/v2.1.19/source/csharp). Used for the geometric local horizon, topocentric solar-system positions, and illumination. | MIT. See `AstronomyEngine-LICENSE.txt`. |
+| `Resources/ObservationCities.txt` | Approximate observation sites derived from [Natural Earth Populated Places, 1:10m v5.1.2](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) with additional Chinese administrative seats from [GeoNames cities15000](https://www.geonames.org/export/). Chinese labels normalized and coordinates rounded to four decimals. | Natural Earth public domain, GeoNames [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `Resources/ObservationFontSdf.asset` | [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) (copyright 2014–2021 Adobe, reserved name Source). Subset to the observation UI. The two scene-label SDF variants use the same OFL source at distinct weights. Their source TTF subsets are in Editor/Fonts. | SIL Open Font License 1.1. See `ObservationFont-OFL.txt`. |
+| `Resources/Landscapes/DesertPanorama.png` | [Goegap](https://polyhaven.com/a/goegap), Poly Haven. Resampled to 4096 × 2048 with a new transparent sky mask. | [CC0 1.0](https://polyhaven.com/license). |
+| `Resources/Landscapes/BeachPanorama.png` | [Fish Hoek Beach](https://polyhaven.com/a/fish_hoek_beach), Poly Haven. Resampled, reoriented and given a transparent sky mask. | [CC0 1.0](https://polyhaven.com/license). |
+| `Resources/Landscapes/FieldPanorama.png` | [Sunflowers](https://polyhaven.com/a/sunflowers), Poly Haven. Original 4K equirectangular geometry, display-tonemapped and masked at its native horizon. | [CC0 1.0](https://polyhaven.com/license). |
+| `Resources/Landscapes/PrairiePanorama.png` | [Evening Road 01](https://polyhaven.com/a/evening_road_01), Poly Haven. Original 4K equirectangular geometry, display-tonemapped and masked at its native horizon. | [CC0 1.0](https://polyhaven.com/license). |
+| `Resources/DeepSky/M42Preview.jpg` | ESO/Igor Chekalin. [ESO image eso1103a](https://www.eso.org/public/images/eso1103a/). Optical and near-UV composite, resampled and aligned by the published AVM WCS. | [CC BY 4.0 and attribution terms](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/M13Preview.jpg` | ESA/Hubble, Digitized Sky Survey 2. Acknowledgement: D. De Martin. [ESA/Hubble image heic2108b](https://esahubble.org/images/heic2108b/). Cropped to a 36 arcminute field and re-referenced to the published AVM WCS. | [CC BY 4.0 and attribution terms](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M31Preview.jpg` and `Resources/DeepSky/M31.jpg` | ESA/Hubble & Digitized Sky Survey 2. Acknowledgment: Davide De Martin (ESA/Hubble). [ESA/Hubble image heic1112f](https://esahubble.org/images/heic1112f/). 4000-pixel publication image aligned from published AVM WCS. The outer photographic star field is feathered around M31, M32 and M110 for blending into the catalog sky. | [CC BY 4.0 and attribution terms](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M45Preview.jpg` | NOIRLab/NSF/AURA/T.A. Rector (University of Alaska Anchorage), R. Cool (University of Arizona) and WIYN. [NOIRLab image noao-m45](https://www.astropix.org/image/noirlab/noao-m45). Resampled and blended with the original AVM reference pixel, pixel scale and orientation. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `Resources/DeepSky/M7Preview.jpg` | ESO, [eso1406a](https://www.eso.org/public/images/eso1406a/). | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/M8Preview.jpg` | ESO/VVV. Acknowledgment: Cambridge Astronomical Survey Unit. [eso1101d](https://www.eso.org/public/images/eso1101d/). Near-infrared false color. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/M51Preview.jpg` | NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA), [heic0506a](https://esahubble.org/images/heic0506a/). | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M57Preview.jpg` | NASA, ESA, and C. Robert O’Dell (Vanderbilt University), [heic1310a](https://esahubble.org/images/heic1310a/). | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/NGC5139Preview.jpg` | ESO/INAF-VST/OmegaCAM. Acknowledgement: A. Grado, L. Limatola/INAF-Capodimonte Observatory. [eso1119b](https://www.eso.org/public/images/eso1119b/). | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/MilkyWay.jpg` | ESO/S. Brunier, [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/). The 6000 × 3000 image is registered to Galactic coordinates with HYG reference stars. Compact bright peaks are attenuated against a local median to reduce overlap with the star catalogue. The ESO page links to the original panorama. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| DSS2 Color HiPS (optional online imagery) | Digitized Sky Survey, STScI/NASA. Color composition and HEALPix conversion by CDS. [NASA/IPAC IRSA service metadata](https://irsa.ipac.caltech.edu/data/hips/CDS/DSS2/color/properties). Display exposure and colour are adjusted in the sky shader. | [CC BY-NC-SA 4.0 and DSS data rights](https://archive.stsci.edu/publishing/data-use#dss-copyright-holders). |
+| `Resources/SolarBodies/*.jpg` | [Solar System Scope](https://www.solarsystemscope.com/textures/), 2K planetary maps. Surface appearance is illustrative. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `Resources/ObservationZones.bytes` | [Timezone Boundary Builder 2026d](https://github.com/evansiroky/timezone-boundary-builder/releases/tag/2026d), derived from © OpenStreetMap contributors, and [Unicode CLDR Windows zone aliases](https://github.com/unicode-org/cldr/blob/main/common/supplemental/windowsZones.xml). Offline polygon lookup, simplified at 0.008° and quantized. | Polygon database and derivative [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). CLDR aliases [Unicode License v3](https://www.unicode.org/license.txt). |
+| `Resources/DeepSky/OpenNgcCatalogue.txt` | Mattia Verga, [OpenNGC at be3cd6c](https://github.com/mattiaverga/OpenNGC/tree/be3cd6c5498806a2fbb2f7e0452ef802dbb02be0). Filtered to extended objects, coordinates converted to decimal degrees, identifiers normalized and selected fields compiled to TSV. The additional IC 1318 position is from [SIMBAD](https://simbad.cds.unistra.fr/simbad/sim-id?Ident=IC1318). | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) for the derived OpenNGC catalogue. See `Resources/DeepSky/OpenNGC-CC-BY-SA-4.0.txt`. |
+| `Resources/DeepSky/M1Preview.jpg` | [NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble)](https://esahubble.org/images/heic0515a/). Resampled and astrometrically positioned. | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M20Preview.jpg` | [ESO/Gábor Tóth, eso1504g](https://www.eso.org/public/images/eso1504g/). | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/EagleOmegaPreview.jpg` and `Resources/DeepSky/EagleOmega.jpg` | [ESO, eso1719a](https://www.eso.org/public/images/eso1719a/). | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/ScorpiusNebulaePreview.jpg` | [ESO, eso1705a](https://www.eso.org/public/images/eso1705a/). | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/NGC2237Preview.jpg` | CTIO/NOIRLab/DOE/NSF/AURA. Image processing: T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), D. de Martin & M. Zamani (NSF NOIRLab). [Rosette Nebula](https://www.astropix.org/image/noirlab/noirlab2424a). | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `Resources/DeepSky/NGC6992Preview.jpg` | [N.A.Sharp, REU program/NOIRLab/NSF/AURA](https://www.astropix.org/image/noirlab/noao-veile). | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `Resources/DeepSky/NGC6960Preview.jpg` | [T. A. Rector/University of Alaska Anchorage and WIYN/NOIRLab/NSF/AURA](https://www.astropix.org/image/noirlab/noao-veil-wiyn-0-9-m). | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| Offline DSS2 previews and details (inventory below) | Digitized Sky Survey, STScI/NASA. Color composition and HEALPix conversion by CDS. [CDS HiPS2FITS](https://alasky.cds.unistra.fr/hips-image-services/hips2fits) generated ICRS TAN cutouts. The shipped plate geometry is in PlateAvm.txt. Preview compression and sky-shader tone adjustments were applied. | [CC BY-NC-SA 4.0 and DSS data rights](https://archive.stsci.edu/publishing/data-use#dss-copyright-holders). |
+| `Resources/DeepSky/M33Preview.jpg` | ESO. [eso1424a](https://www.eso.org/public/images/eso1424a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/M81Preview.jpg` | NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics). [heic0710a](https://esahubble.org/images/heic0710a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M82Preview.jpg` | NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: J. Gallagher (University of Wisconsin), M. Mountain (STScI) and P. Puxley (NSF). [heic0604a](https://esahubble.org/images/heic0604a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M101Preview.jpg` | Image: European Space Agency & NASA. Acknowledgements: Project Investigators for the original Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii), J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana). Image processing: Davide De Martin (ESA/Hubble). CFHT image: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum. NOAO image: George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF. [heic0602a](https://esahubble.org/images/heic0602a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M104Preview.jpg` | NASA/ESA and The Hubble Heritage Team (STScI/AURA). [opo0328a](https://esahubble.org/images/opo0328a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M83Preview.jpg` | NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgement: William Blair (Johns Hopkins University). [heic1403a](https://esahubble.org/images/heic1403a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M74Preview.jpg` | ESA/Hubble & NASA, R. Chandar. [potw2235a](https://esahubble.org/images/potw2235a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M63Preview.jpg` | ESA/Hubble & NASA. [potw1536a](https://esahubble.org/images/potw1536a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/B33Preview.jpg` | NASA, ESA, and the Hubble Heritage Team (AURA/STScI). [heic1307a](https://esahubble.org/images/heic1307a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/M78Preview.jpg` | ESO/Igor Chekalin. [eso1105a](https://www.eso.org/public/images/eso1105a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/M27Preview.jpg` | Michael Pierce, Robert Berrington (Indiana University), Nigel Sharp, Mark Hanna (NOAO)/WIYN/NSF. [noao0121a](https://www.astropix.org/image/noirlab/noao0121a). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `Resources/DeepSky/NGC7293Preview.jpg` | ESO. [eso0907a](https://www.eso.org/public/images/eso0907a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/NGC1499Preview.jpg` | KPNO/NOIRLab/NSF/AURA/Adam Block. [noao-n1499block](https://www.astropix.org/image/noirlab/noao-n1499block). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `Resources/DeepSky/NGC3372Preview.jpg` | ESO/J. Emerson/M. Irwin/J. Lewis. [eso1828a](https://www.eso.org/public/images/eso1828a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/DoublePerseusPreview.jpg` | N.A.Sharp/NOIRLab/NSF/AURA. [noao-hcper](https://www.astropix.org/image/noirlab/noao-hcper). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `Resources/DeepSky/M11Preview.jpg` | ESO. [eso1430a](https://www.eso.org/public/images/eso1430a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/M46M47Preview.jpg` | ESO/Digitized Sky Survey 2. Acknowledgement: Davide De Martin. [eso1441c](https://www.eso.org/public/images/eso1441c/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/M4Preview.jpg` | ESO. Acknowledgement: ESO Imaging Survey. [eso1235a](https://www.eso.org/public/images/eso1235a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/M22Preview.jpg` | ESA/Hubble & NASA. [potw1514a](https://esahubble.org/images/potw1514a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://esahubble.org/copyright/). |
+| `Resources/DeepSky/NGC104Preview.jpg` | ESO/M.-R. Cioni/VISTA Magellanic Cloud survey. Acknowledgment: Cambridge Astronomical Survey Unit. [eso1302a](https://www.eso.org/public/images/eso1302a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/NGC3532Preview.jpg` | ESO/G. Beccari. [eso1439a](https://www.eso.org/public/images/eso1439a/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/DeepSky/NGC4755Preview.jpg` | ESO. [eso0940b](https://www.eso.org/public/images/eso0940b/). Resampled and aligned from published AVM WCS. | [CC BY 4.0](https://www.eso.org/public/outreach/copyright/). |
+| `Resources/Music/CosmicNavigation.ogg` | Synth-thetic, [Cosmic Navigation](https://opengameart.org/content/cosmic-navigation). Author's loop version, level matched and converted to Vorbis. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). |
+| `Resources/Music/OuterSpace.ogg` | wipics, [Outer Space Loop](https://opengameart.org/content/outer-space-loop). Author's outer_space_2.mp3, level matched and converted to Vorbis. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). |
+| `Resources/Music/GatesToInfinity.ogg` | Tsorthan Grove, [Gates to Infinity](https://opengameart.org/content/gates-to-infinity). Author's loop version, level matched and converted to Vorbis. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). |
+
+
+## Image processing and scope
+
+Astrometry, cropping, resolution, compression, color, opacity and contrast can differ from the linked originals. These are visualizations, not calibrated photometry. ESO and ESA/Hubble credit lines refer to the source images. The solar maps have illustrative surface shading. Plate fields and star matches are used to position the images and attenuate duplicate point sources. The original processing inputs are not required to build this snapshot. For WCS and survey provenance see the resource tables, and for upstream sources see the references above.
+
+## Local DSS2 inventory
+
+The following local images were produced from DSS2 Color via CDS HiPS2FITS. The base data and these adaptations carry [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). [STScI data rights and survey acknowledgements](https://archive.stsci.edu/publishing/data-use#dss-copyright-holders) apply. For the underlying plates, retain the applicable notices listed by STScI. Southern surveys from before 1993 are © 1976–1993 UK SERC/PPARC, represented by ROE. Southern surveys since 1993 are © 1993–2004 Anglo-Australian Observatory Board. Northern POSS-II material is © 1993–2003 California Institute of Technology. Other POSS-I/Quick-V material is © 1984–2004 Association of Universities for Research in Astronomy, Inc. Color images retain the underlying plate rights. The Digitized Sky Surveys were produced at the Space Telescope Science Institute under U.S. Government grant NAG W-2166. Photographic material includes the Palomar and UK Schmidt telescopes. Color synthesis and HiPS conversion by CDS. The optional online service uses NASA/IPAC IRSA. Disabling downloads does not remove the files below.
+
+- `Resources/DeepSky/IC1318Preview.jpg`, `Resources/DeepSky/IC1318.jpg`
+- `Resources/DeepSky/IC1396Preview.jpg`, `Resources/DeepSky/IC1396.jpg`
+- `Resources/DeepSky/IC1805Preview.jpg`, `Resources/DeepSky/IC1805.jpg`
+- `Resources/DeepSky/IC2177Preview.jpg`, `Resources/DeepSky/IC2177.jpg`
+- `Resources/DeepSky/IC2391Preview.jpg`
+- `Resources/DeepSky/IC2602Preview.jpg`
+- `Resources/DeepSky/IC2944Preview.jpg`
+- `Resources/DeepSky/IC405Preview.jpg`
+- `Resources/DeepSky/IC4604Preview.jpg`, `Resources/DeepSky/IC4604.jpg`
+- `Resources/DeepSky/IC4665Preview.jpg`
+- `Resources/DeepSky/IC4756Preview.jpg`
+- `Resources/DeepSky/M15Preview.jpg`
+- `Resources/DeepSky/M23Preview.jpg`
+- `Resources/DeepSky/M24Preview.jpg`, `Resources/DeepSky/M24.jpg`
+- `Resources/DeepSky/M25Preview.jpg`
+- `Resources/DeepSky/M3Preview.jpg`
+- `Resources/DeepSky/M34Preview.jpg`
+- `Resources/DeepSky/M35Preview.jpg`
+- `Resources/DeepSky/M36Preview.jpg`
+- `Resources/DeepSky/M37Preview.jpg`
+- `Resources/DeepSky/M38Preview.jpg`
+- `Resources/DeepSky/M39Preview.jpg`
+- `Resources/DeepSky/M41Preview.jpg`
+- `Resources/DeepSky/M44Preview.jpg`
+- `Resources/DeepSky/M48Preview.jpg`
+- `Resources/DeepSky/M5Preview.jpg`
+- `Resources/DeepSky/M50Preview.jpg`
+- `Resources/DeepSky/M55Preview.jpg`
+- `Resources/DeepSky/M6Preview.jpg`
+- `Resources/DeepSky/M93Preview.jpg`
+- `Resources/DeepSky/NGC2024Preview.jpg`
+- `Resources/DeepSky/NGC2070Preview.jpg`
+- `Resources/DeepSky/NGC2264Preview.jpg`
+- `Resources/DeepSky/NGC2362Preview.jpg`
+- `Resources/DeepSky/NGC2451Preview.jpg`
+- `Resources/DeepSky/NGC2477Preview.jpg`
+- `Resources/DeepSky/NGC2516Preview.jpg`
+- `Resources/DeepSky/NGC2547Preview.jpg`
+- `Resources/DeepSky/NGC281Preview.jpg`
+- `Resources/DeepSky/NGC3293Preview.jpg`
+- `Resources/DeepSky/NGC457Preview.jpg`
+- `Resources/DeepSky/NGC6193Preview.jpg`
+- `Resources/DeepSky/NGC6231Preview.jpg`, `Resources/DeepSky/NGC6231.jpg`
+- `Resources/DeepSky/NGC663Preview.jpg`
+- `Resources/DeepSky/NGC6633Preview.jpg`
+- `Resources/DeepSky/NGC7000Preview.jpg`, `Resources/DeepSky/NGC7000.jpg`
+
+## Other packaged resources
+
+- SkyPinyin.txt derives from the catalogue and cultural names above, with pypinyin 0.55 processing and project-specific readings. Retain the source name credits and CC BY-SA 4.0 for the derived name data.
+- PlateAvm.txt, PlateAppearance.txt, PlateStarMatches.txt and landscape horizon profiles accompany the listed imagery and HYG data. For individual rows consult the parent plate or landscape. Keep the relevant source credits and conditions with derived data, including noncommercial DSS2 material.
+- ObservationFontSdf, ConstellationFontSdf, ObjectLabelFontSdf and their TTF subsets use SIL OFL 1.1. Liberation Sans uses its separately bundled OFL notice.
+- XR Interaction Toolkit Starter Assets and TextMesh Pro essentials originate from Unity packages. See Licenses/Unity-Companion.txt and the package and third-party notices in the source distribution.
+- The code uses Astronomy Engine for J2000-to-horizon rotation and current solar-system positions. Optional refraction is modeled. Individual stellar proper motion is not modeled.
+
+--- Astronomy Engine MIT license ---
+
+MIT License
+
+Copyright (c) 2019-2023 Don Cross <cosinekitty@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--- Observation font OFL ---
+
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+--- Unicode CLDR ---
+
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+
+--- Liberation Sans OFL ---
+
+Digitized data copyright (c) 2010 Google Corporation
+	with Reserved Font Arimo, Tinos and Cousine.
+Copyright (c) 2012 Red Hat, Inc.
+	with Reserved Font Name Liberation.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold by themselves. The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided that any reserved names are not used by derivative works. The fonts and derivatives, however, cannot be released under any other type of license. The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. This may include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting, or substituting -- in part or in whole -- any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit written permission.
+
+5) The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license. The requirement for fonts to remain under this license does not apply to any document created using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+
+--- Unity XR Interaction Toolkit ---
+
+XR Interaction Toolkit copyright © 2026 Unity Technologies
+
+Licensed under the Unity Companion License for Unity-dependent projects (see [Unity Companion License](http://www.unity3d.com/legal/licenses/Unity_Companion_License)).
+
+Unless expressly provided otherwise, the Software under this license is made available strictly on an “AS IS” BASIS WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. Please review the license for details on these and other terms and conditions.
+
+--- Unity uGUI ---
+
+uGUI Copyright © 2015-2020 Unity Technologies ApS ("**_Unity_**")
+
+Licensed under the Unity Companion License for Unity-dependent projects (see https://unity3d.com/legal/licenses/unity_companion_license).
+
+_Unless expressly provided otherwise, the Software under this license is made available strictly on an “AS IS” BASIS WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. Please review the license for details on these and other terms and conditions.
+
+--- Unity Companion License ---
+
+Unity Companion License ("License")
+
+v1.4
+
+Unity Technologies SF (“Unity”) grants to you a worldwide, non-exclusive, no-charge, and royalty-free copyright license to reproduce, prepare derivative works of, publicly display, publicly perform, and distribute the work of authorship that accompanies this License (“Work”), subject to the following terms and conditions:
+
+1. Unity Companion Use. Exercise of the license granted herein is permitted as long as it is in connection with the authoring and/or distribution of applications, software, or other content under a valid Unity content authoring and rendering engine software license (“Engine License”). That means, for example, as long as you authored content using the Work under an Engine License, you may distribute the Work in connection with that content as you see fit under this License. No other exercise of the license granted herein is permitted, and in no event may the Work be used for competitive analysis or to develop a competing product or service.
+
+2. No Modification of Engine License. Neither this License nor any exercise of the license granted herein modifies the Engine License in any way.
+
+3. Ownership; Derivative Works.
+
+3.1 You own your content. In this License, “derivative works” means derivatives of the Work itself--works derived only from the Work by you under this License (for example, modifying the code of the Work itself to improve its efficacy); “derivative works” of the Work do not include, for example, games, apps, or content that you create with the Work. You keep all right, title, and interest in your own content.
+
+3.2 Unity owns its content. While you keep all right, title, and interest to your own content per the above, as between Unity and you, Unity will own all right, title, and interest to all intellectual property rights (including patent, trademark, and copyright) in the Work and derivative works of the Work, and you hereby assign and agree to assign all such rights in those derivative works to Unity. Should assignment be invalid for any reason, you grant to Unity an irrevocable, perpetual, worldwide, non-exclusive, no-charge, and royalty-free license (with the right to grant sublicenses) under those intellectual property rights to those derivative works. You also agree to waive or refrain from asserting any author’s right, moral rights, or like rights to the extent necessary to permit exploitation as contemplated under this License.
+
+3.3 Your right to use derivative works. You will always have the right to use derivative works of the Work you create, consonant with this License.
+
+4. Trademarks. You are not granted any right or license under this License to use any trademarks, service marks, trade names, products names, or branding of Unity or its affiliates (“Trademarks”). Descriptive uses of Trademarks are permitted; see, for example, Unity’s Trademark Guidelines at https://unity.com/legal/branding_trademarks.
+
+5. Notices & Third-Party Rights. This License, including the copyright notice associated with the Work, must be provided in all substantial portions of the Work and derivative works thereof (or, if that is impracticable, in any other location where such notices are customarily placed). Further, if the Work is accompanied by a Unity “third-party notices” or similar file, you acknowledge and agree that software or content identified in that file is governed by those separate license terms.
+
+6. DISCLAIMER, LIMITATION OF LIABILITY. THE Work AND ANY DERIVATIVE WORKS THEREOF IS PROVIDED ON AN "AS IS" BASIS, AND IS PROVIDED WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND/OR NON-INFRINGEMENT. IN NO EVENT SHALL ANY COPYRIGHT HOLDER OR AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES (WHETHER DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL, INCLUDING PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES, LOSS OF USE, DATA, OR PROFITS, AND BUSINESS INTERRUPTION), OR OTHER LIABILITY WHATSOEVER, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM OR OUT OF, OR IN CONNECTION WITH, THE Work OR ANY DERIVATIVE WORKS THEREOF OR THE USE OF OR OTHER DEALINGS IN SAME, EVEN WHERE ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+7. USE IS ACCEPTANCE and License Versions. Your access to and use of the Work constitutes your acceptance of this License and its terms and conditions. This License may be modified or updated; upon any such modification or update, you will comply with the terms of the updated License for any use of any of the Work under the updated License.
+
+8. Use in Compliance with Law and Termination. Your exercise of the license granted herein will at all times be in compliance with applicable law and will not infringe any proprietary rights (including intellectual property rights); this License will terminate immediately (i) on any breach by you of this License; and (ii) if you commence any form of patent litigation, including a cross-claim or counterclaim, against anyone wherein you allege that the Work constitutes direct or secondary/indirect patent infringement.
+
+9. Severability. If any provision of this License is held to be unenforceable or invalid, that provision will be enforced to the maximum extent possible and the other provisions will remain in full force and effect.
+
+10. Governing Law and Venue. This License is governed by and construed in accordance with the laws of the United States and the state of California, except for its conflict of laws rules; the United Nations Convention on Contracts for the International Sale of Goods will not apply. You and Unity agree to submit to the personal and exclusive jurisdiction of and venue in the state and federal courts located in San Francisco County, California concerning any dispute arising out of this License.
+
+(10.29.2024)
+
+--- Unity XR Interaction Toolkit third-party notices ---
+
+This package contains third-party software components governed by the license(s) indicated below:
+---------
+
+Component Name: Gesture code from AR Core Unity ObjectManipulation Example
+
+License Type: Apache 2.0
+
+Copyright © 2017 Google Inc.
+
+https://github.com/google-ar/arcore-unity-sdk/tree/master/Assets/GoogleARCore/Examples/ObjectManipulation
+https://developers.google.com/ar/develop/unity/tutorials/object-manipulation-sample
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+                                Apache License
+                        Version 2.0, January 2004
+                    http://www.apache.org/licenses/
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+1. Definitions.
+    "License" shall mean the terms and conditions for use, reproduction,
+    and distribution as defined by Sections 1 through 9 of this document.
+    "Licensor" shall mean the copyright owner or entity authorized by
+    the copyright owner that is granting the License.
+    "Legal Entity" shall mean the union of the acting entity and all
+    other entities that control, are controlled by, or are under common
+    control with that entity. For the purposes of this definition,
+    "control" means (i) the power, direct or indirect, to cause the
+    direction or management of such entity, whether by contract or
+    otherwise, or (ii) ownership of fifty percent (50%) or more of the
+    outstanding shares, or (iii) beneficial ownership of such entity.
+    "You" (or "Your") shall mean an individual or Legal Entity
+    exercising permissions granted by this License.
+    "Source" form shall mean the preferred form for making modifications,
+    including but not limited to software source code, documentation
+    source, and configuration files.
+    "Object" form shall mean any form resulting from mechanical
+    transformation or translation of a Source form, including but
+    not limited to compiled object code, generated documentation,
+    and conversions to other media types.
+    "Work" shall mean the work of authorship, whether in Source or
+    Object form, made available under the License, as indicated by a
+    copyright notice that is included in or attached to the work
+    (an example is provided in the Appendix below).
+    "Derivative Works" shall mean any work, whether in Source or Object
+    form, that is based on (or derived from) the Work and for which the
+    editorial revisions, annotations, elaborations, or other modifications
+    represent, as a whole, an original work of authorship. For the purposes
+    of this License, Derivative Works shall not include works that remain
+    separable from, or merely link (or bind by name) to the interfaces of,
+    the Work and Derivative Works thereof.
+    "Contribution" shall mean any work of authorship, including
+    the original version of the Work and any modifications or additions
+    to that Work or Derivative Works thereof, that is intentionally
+    submitted to Licensor for inclusion in the Work by the copyright owner
+    or by an individual or Legal Entity authorized to submit on behalf of
+    the copyright owner. For the purposes of this definition, "submitted"
+    means any form of electronic, verbal, or written communication sent
+    to the Licensor or its representatives, including but not limited to
+    communication on electronic mailing lists, source code control systems,
+    and issue tracking systems that are managed by, or on behalf of, the
+    Licensor for the purpose of discussing and improving the Work, but
+    excluding communication that is conspicuously marked or otherwise
+    designated in writing by the copyright owner as "Not a Contribution."
+    "Contributor" shall mean Licensor and any individual or Legal Entity
+    on behalf of whom a Contribution has been received by Licensor and
+    subsequently incorporated within the Work.
+2. Grant of Copyright License. Subject to the terms and conditions of
+    this License, each Contributor hereby grants to You a perpetual,
+    worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+    copyright license to reproduce, prepare Derivative Works of,
+    publicly display, publicly perform, sublicense, and distribute the
+    Work and such Derivative Works in Source or Object form.
+3. Grant of Patent License. Subject to the terms and conditions of
+    this License, each Contributor hereby grants to You a perpetual,
+    worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+    (except as stated in this section) patent license to make, have made,
+    use, offer to sell, sell, import, and otherwise transfer the Work,
+    where such license applies only to those patent claims licensable
+    by such Contributor that are necessarily infringed by their
+    Contribution(s) alone or by combination of their Contribution(s)
+    with the Work to which such Contribution(s) was submitted. If You
+    institute patent litigation against any entity (including a
+    cross-claim or counterclaim in a lawsuit) alleging that the Work
+    or a Contribution incorporated within the Work constitutes direct
+    or contributory patent infringement, then any patent licenses
+    granted to You under this License for that Work shall terminate
+    as of the date such litigation is filed.
+4. Redistribution. You may reproduce and distribute copies of the
+    Work or Derivative Works thereof in any medium, with or without
+    modifications, and in Source or Object form, provided that You
+    meet the following conditions:
+    (a) You must give any other recipients of the Work or
+        Derivative Works a copy of this License; and
+    (b) You must cause any modified files to carry prominent notices
+        stating that You changed the files; and
+    (c) You must retain, in the Source form of any Derivative Works
+        that You distribute, all copyright, patent, trademark, and
+        attribution notices from the Source form of the Work,
+        excluding those notices that do not pertain to any part of
+        the Derivative Works; and
+    (d) If the Work includes a "NOTICE" text file as part of its
+        distribution, then any Derivative Works that You distribute must
+        include a readable copy of the attribution notices contained
+        within such NOTICE file, excluding those notices that do not
+        pertain to any part of the Derivative Works, in at least one
+        of the following places: within a NOTICE text file distributed
+        as part of the Derivative Works; within the Source form or
+        documentation, if provided along with the Derivative Works; or,
+        within a display generated by the Derivative Works, if and
+        wherever such third-party notices normally appear. The contents
+        of the NOTICE file are for informational purposes only and
+        do not modify the License. You may add Your own attribution
+        notices within Derivative Works that You distribute, alongside
+        or as an addendum to the NOTICE text from the Work, provided
+        that such additional attribution notices cannot be construed
+        as modifying the License.
+    You may add Your own copyright statement to Your modifications and
+    may provide additional or different license terms and conditions
+    for use, reproduction, or distribution of Your modifications, or
+    for any such Derivative Works as a whole, provided Your use,
+    reproduction, and distribution of the Work otherwise complies with
+    the conditions stated in this License.
+5. Submission of Contributions. Unless You explicitly state otherwise,
+    any Contribution intentionally submitted for inclusion in the Work
+    by You to the Licensor shall be under the terms and conditions of
+    this License, without any additional terms or conditions.
+    Notwithstanding the above, nothing herein shall supersede or modify
+    the terms of any separate license agreement you may have executed
+    with Licensor regarding such Contributions.
+6. Trademarks. This License does not grant permission to use the trade
+    names, trademarks, service marks, or product names of the Licensor,
+    except as required for reasonable and customary use in describing the
+    origin of the Work and reproducing the content of the NOTICE file.
+7. Disclaimer of Warranty. Unless required by applicable law or
+    agreed to in writing, Licensor provides the Work (and each
+    Contributor provides its Contributions) on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+    implied, including, without limitation, any warranties or conditions
+    of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+    PARTICULAR PURPOSE. You are solely responsible for determining the
+    appropriateness of using or redistributing the Work and assume any
+    risks associated with Your exercise of permissions under this License.
+8. Limitation of Liability. In no event and under no legal theory,
+    whether in tort (including negligence), contract, or otherwise,
+    unless required by applicable law (such as deliberate and grossly
+    negligent acts) or agreed to in writing, shall any Contributor be
+    liable to You for damages, including any direct, indirect, special,
+    incidental, or consequential damages of any character arising as a
+    result of this License or out of the use or inability to use the
+    Work (including but not limited to damages for loss of goodwill,
+    work stoppage, computer failure or malfunction, or any and all
+    other commercial damages or losses), even if such Contributor
+    has been advised of the possibility of such damages.
+9. Accepting Warranty or Additional Liability. While redistributing
+    the Work or Derivative Works thereof, You may choose to offer,
+    and charge a fee for, acceptance of support, warranty, indemnity,
+    or other liability obligations and/or rights consistent with this
+    License. However, in accepting such obligations, You may act only
+    on Your own behalf and on Your sole responsibility, not on behalf
+    of any other Contributor, and only if You agree to indemnify,
+    defend, and hold each Contributor harmless for any liability
+    incurred by, or claims asserted against, such Contributor by reason
+    of your accepting any such warranty or additional liability.
+END OF TERMS AND CONDITIONS
+
+APPENDIX: How to apply the Apache License to your work.
+
+   To apply the Apache License to your work, attach the following
+   boilerplate notice, with the fields enclosed by brackets "[]"
+   replaced with your own identifying information. (Don't include
+   the brackets!)  The text should be enclosed in the appropriate
+   comment syntax for the file format. We also recommend that a
+   file or class name and description of purpose be included on the
+   same "printed page" as the copyright notice for easier
+   identification within third-party archives.
+
+Copyright [yyyy] [name of copyright owner]
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+---------
