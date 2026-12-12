@@ -61,6 +61,10 @@ def validate(names):
             require(asset in files or any(k.startswith(asset + "/") for k in files), "Orphan .meta " + name)
         else:
             path = PurePosixPath(name)
+            # Unity imports an Android library directory as one plugin with one .meta.
+            android_plugins = PurePosixPath("Assets/Plugins/Android")
+            path = next((parent for parent in path.parents
+                         if parent.parent == android_plugins and parent.suffix == ".androidlib"), path)
             while path != PurePosixPath("Assets"):
                 require(str(path) + ".meta" in files, "Missing .meta for " + str(path))
                 path = path.parent
