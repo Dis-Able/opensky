@@ -20,7 +20,7 @@
 
 ## 从源码运行
 
-源码版本为 0.2.1，Android 版本码 4，目标为 PICO XR、ARM64 和 IL2CPP。开发包名为 `org.openskyplanetarium.app.dev`，正式包名为 `org.opensky.app`。
+源码版本为 0.2.1，Android 版本码 5，目标为 PICO XR、ARM64 和 IL2CPP。开发包名为 `org.openskyplanetarium.app.dev`，正式包名为 `org.opensky.app`。
 
 1. 准备 Git、Unity Hub 和 **Unity 6000.3.25f1**，安装该版本的 Android Build Support、SDK、NDK 和 OpenJDK。验证环境为 Windows。使用短路径解压整个工程，保留所有 `.meta` 文件。
 2. 在 Unity Hub 中添加含 `Assets`、`Packages`、`ProjectSettings` 的目录。选择 Android 平台，首次导入需要访问 Unity 包注册表和 GitHub。PICO XR 从官方仓库的固定提交获取。也可以在该目录运行 `unity open . --build-target Android --until-ready --timeout 900`。

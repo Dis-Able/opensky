@@ -9,7 +9,7 @@
 
 头显中，正式版显示为 **OpenSky**，开发版显示为 **OpenSky Dev**。开发版沿用原包名，同一个调试证书签出的新版可覆盖已安装的开发版。正式版与开发版可以同时安装。
 
-两个入口使用 `ProjectSettings/ProjectSettings.asset` 的版本和 Android 版本号，当前 `versionCode` 为 `4`。每次发新版时递增 `versionCode`，按产品版本更新 `bundleVersion`。同一发布渠道的后续 APK 继续使用同一个包名和签名证书。旧 `com.example.myunityapp` 安装包使用另一应用身份，其本地设置不会自动迁移。
+两个入口使用 `ProjectSettings/ProjectSettings.asset` 的版本和 Android 版本号，当前 `versionCode` 为 `5`。每次发新版时递增 `versionCode`，按产品版本更新 `bundleVersion`。同一发布渠道的后续 APK 继续使用同一个包名和签名证书。旧 `com.example.myunityapp` 安装包使用另一应用身份，其本地设置不会自动迁移。
 
 构建结束会恢复项目设置。如果构建进程被中断，下次打开项目或运行构建入口会从 `Library` 内的恢复记录还原临时覆盖项。恢复记录没有密码。
 
